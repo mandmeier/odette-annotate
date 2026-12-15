@@ -19,7 +19,6 @@ const els = {
   prev: document.getElementById("prev"),
   next: document.getElementById("next"),
   skip: document.getElementById("skip"),
-  exportBtn: document.getElementById("export"),
   status: document.getElementById("save-status"),
   whoami: document.getElementById("whoami"),
   selectedTags: document.getElementById("selected-tags"),
@@ -541,7 +540,7 @@ async function saveCurrent({ advance }) {
   setEntry(payload.photo_id, payload);
 
   const ok = await submitToGoogleSheet(payload);
-  flash(ok ? "Enregistré." : "Sauvé en local (réessaie / CSV).");
+  flash(ok ? "Enregistré." : "Sauvé en local — réessaie.");
 
   if (advance) go(1);
   else render();
@@ -561,41 +560,6 @@ function unlockViewer() {
   els.tagInput.focus();
 }
 
-function exportCsv() {
-  const store = loadStore();
-  const prefix = `${personKey()}::`;
-  const rows = [["photo_id", "annotator", "wer", "wann", "wo", "updated_at"]];
-  for (const [k, v] of Object.entries(store.entries || {})) {
-    if (!k.startsWith(prefix)) continue;
-    rows.push([
-      v.photo_id,
-      v.annotator,
-      v.wer,
-      v.wann,
-      v.wo,
-      v.updated_at || "",
-    ]);
-  }
-  const csv = rows
-    .map((r) =>
-      r
-        .map((cell) => {
-          const s = String(cell ?? "");
-          return /[",\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s;
-        })
-        .join(",")
-    )
-    .join("\n");
-
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
-  const a = document.createElement("a");
-  const safe = annotator.replace(/[^\w\-]+/g, "_") || "annotator";
-  a.href = URL.createObjectURL(blob);
-  a.download = `odette-annotate-${safe}.csv`;
-  a.click();
-  URL.revokeObjectURL(a.href);
-}
-
 function readQuery() {
   const q = new URLSearchParams(location.search);
   const name = q.get("name");
@@ -612,7 +576,6 @@ function readQuery() {
 els.prev.addEventListener("click", () => go(-1));
 els.next.addEventListener("click", () => go(1));
 els.skip.addEventListener("click", () => go(1));
-els.exportBtn.addEventListener("click", exportCsv);
 els.tagAddBtn.addEventListener("click", addTagFromInput);
 els.tagInput.addEventListener("keydown", (e) => {
   if (e.key === "Enter") {

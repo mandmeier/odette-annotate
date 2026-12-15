@@ -14,7 +14,7 @@ https://mandmeier.github.io/odette-annotate/?name=…
 
 Repo: [github.com/mandmeier/odette-annotate](https://github.com/mandmeier/odette-annotate)
 
-Answers land in your linked **Google Sheet** (Form Responses) on each Enregistrer. CSV download remains a backup. Merge into `../raw_photos/metadata.csv` when done.
+Answers land in your linked **Google Sheet** (Form Responses) on each Enregistrer. Merge into `../raw_photos/metadata.csv` when done.
 
 ## Local preview
 
