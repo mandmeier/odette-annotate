@@ -477,18 +477,33 @@ function flash(msg) {
   }, 2500);
 }
 
-async function submitToNetlify(payload) {
-  const body = new URLSearchParams();
-  body.set("form-name", "odette-annotate");
-  for (const [k, v] of Object.entries(payload)) body.set(k, v);
+// Google Form → linked Sheet (Responses tab)
+const GOOGLE_FORM = {
+  action:
+    "https://docs.google.com/forms/d/e/1FAIpQLScc1G_x51VRK30FHTcs8-HswGth7cwinoIB1AQpWXaY4Nq9TA/formResponse",
+  entries: {
+    photo_id: "1589420135",
+    annotator: "728280168",
+    wer: "629536482",
+    wann: "1192238366",
+    wo: "1967287718",
+  },
+};
 
+async function submitToGoogleSheet(payload) {
+  const body = new URLSearchParams();
+  for (const [key, entryId] of Object.entries(GOOGLE_FORM.entries)) {
+    body.set(`entry.${entryId}`, payload[key] ?? "");
+  }
   try {
-    const res = await fetch("/", {
+    // Google Forms rejects CORS reads; no-cors still delivers the row.
+    await fetch(GOOGLE_FORM.action, {
       method: "POST",
+      mode: "no-cors",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: body.toString(),
     });
-    return res.ok;
+    return true;
   } catch {
     return false;
   }
@@ -527,13 +542,8 @@ async function saveCurrent({ advance }) {
   const payload = currentPayload();
   setEntry(payload.photo_id, payload);
 
-  const isLocal = ["localhost", "127.0.0.1", ""].includes(location.hostname);
-  if (!isLocal) {
-    const ok = await submitToNetlify(payload);
-    flash(ok ? "Enregistré." : "Sauvé en local (envoi plus tard / CSV).");
-  } else {
-    flash("Sauvé en local.");
-  }
+  const ok = await submitToGoogleSheet(payload);
+  flash(ok ? "Enregistré." : "Sauvé en local (réessaie / CSV).");
 
   if (advance) go(1);
   else render();
