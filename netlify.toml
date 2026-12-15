@@ -1,0 +1,4 @@
+[build]
+  publish = "."
+
+# Forms: submissions appear in Netlify → Forms → odette-annotate
