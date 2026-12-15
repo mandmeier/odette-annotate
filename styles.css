@@ -331,10 +331,11 @@ form {
   width: 100%;
   accent-color: var(--accent);
   margin: 0.15rem 0;
+  cursor: pointer;
 }
 
-#year:disabled {
-  opacity: 0.35;
+#year.unknown {
+  opacity: 0.45;
 }
 
 .year-ends {

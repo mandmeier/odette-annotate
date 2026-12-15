@@ -400,19 +400,17 @@ function renderLibrary() {
 }
 
 function setYearUI({ year, unknown }) {
-  els.yearUnknown.checked = Boolean(unknown) || year == null || year === "";
-  if (els.yearUnknown.checked) {
-    els.year.disabled = true;
-    els.yearValue.textContent = "—";
-  } else {
-    const y = Number(year);
-    const clamped = Number.isFinite(y)
-      ? Math.min(YEAR_MAX, Math.max(YEAR_MIN, y))
-      : YEAR_DEFAULT;
-    els.year.disabled = false;
-    els.year.value = String(clamped);
-    els.yearValue.textContent = String(clamped);
-  }
+  const isUnknown = Boolean(unknown) || year == null || year === "";
+  els.yearUnknown.checked = isUnknown;
+  const y = Number(year);
+  const clamped = Number.isFinite(y)
+    ? Math.min(YEAR_MAX, Math.max(YEAR_MIN, y))
+    : YEAR_DEFAULT;
+  // Keep slider usable even when Inconnu is on — moving it clears Inconnu.
+  els.year.disabled = false;
+  els.year.value = String(clamped);
+  els.yearValue.textContent = isUnknown ? "—" : String(clamped);
+  els.year.classList.toggle("unknown", isUnknown);
   syncHiddenFields();
 }
 
@@ -625,18 +623,18 @@ els.tagInput.addEventListener("keydown", (e) => {
 
 els.year.addEventListener("input", () => {
   els.yearUnknown.checked = false;
-  els.year.disabled = false;
+  els.year.classList.remove("unknown");
   els.yearValue.textContent = els.year.value;
   syncHiddenFields();
 });
 
 els.yearUnknown.addEventListener("change", () => {
   if (els.yearUnknown.checked) {
-    els.year.disabled = true;
     els.yearValue.textContent = "—";
+    els.year.classList.add("unknown");
   } else {
-    els.year.disabled = false;
     els.yearValue.textContent = els.year.value;
+    els.year.classList.remove("unknown");
   }
   syncHiddenFields();
 });
